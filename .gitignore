@@ -1,0 +1,4 @@
+# ignore all .env files except for .env.example
+# including all varients of .env.local, .env.prod, .env.dev, plus the local variants of those files
+!*.env.example
+*.env

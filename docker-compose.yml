@@ -1,0 +1,31 @@
+# ---------------------------------------------------------------------------
+# Extra PHP versions for testing, as PHP-FPM containers used by NATIVE Apache.
+# Native PHP 8.3 (Ubuntu) stays the default; vhosts opt into these per site:
+#   SetHandler "proxy:fcgi://127.0.0.1:9084"   -> PHP 8.4
+#   SetHandler "proxy:fcgi://127.0.0.1:9085"   -> PHP 8.5
+# ---------------------------------------------------------------------------
+x-php: &php
+  restart: unless-stopped
+  volumes:
+    # SAME path inside and out: Apache sends FPM the host file path, so it
+    # must exist at that exact path in the container too.
+    - /home/katy/webdev:/home/katy/webdev
+    # MariaDB's socket, so "localhost" DB connections work as they do natively.
+    - /run/mysqld:/run/mysqld
+  extra_hosts:
+    # Lets the container reach the host (for Xdebug and TCP DB connections).
+    - "host.docker.internal:host-gateway"
+
+services:
+  php84:
+    <<: *php
+    build: { context: ., args: { PHP_VERSION: "8.4" } }
+    image: local/php84-fpm
+    # 127.0.0.1 only: FPM is never reachable from the network.
+    ports: ["127.0.0.1:9084:9000"]
+
+  php85:
+    <<: *php
+    build: { context: ., args: { PHP_VERSION: "8.5" } }
+    image: local/php85-fpm
+    ports: ["127.0.0.1:9085:9000"]
