@@ -7,9 +7,9 @@
 x-php: &php
   restart: unless-stopped
   volumes:
-    # SAME path inside and out: Apache sends FPM the host file path, so it
-    # must exist at that exact path in the container too.
-    - /home/katy/webdev:/home/katy/webdev
+    # Host projects folder, mounted at the SAME path inside the container
+    # (Apache sends FPM host paths). Set WEBDEV in .env.
+    - ${WEBDEV:?set WEBDEV in .env}:${WEBDEV}
     # MariaDB's socket, so "localhost" DB connections work as they do natively.
     - /run/mysqld:/run/mysqld
   extra_hosts:
