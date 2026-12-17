@@ -1,8 +1,11 @@
 # ---------------------------------------------------------------------------
-# Extra PHP versions for testing, as PHP-FPM containers used by NATIVE Apache.
-# Native PHP 8.3 (Ubuntu) stays the default; vhosts opt into these per site:
+# All PHP versions run here as PHP-FPM containers, used by NATIVE Apache.
+# No system PHP: vhosts pick a version per site:
+#   SetHandler "proxy:fcgi://127.0.0.1:9083"   -> PHP 8.3
 #   SetHandler "proxy:fcgi://127.0.0.1:9084"   -> PHP 8.4
 #   SetHandler "proxy:fcgi://127.0.0.1:9085"   -> PHP 8.5
+#   SetHandler "proxy:fcgi://127.0.0.1:9086"   -> PHP 8.6 (profile: next)
+# CLI: ~/bin/php8x wrappers (~/bin/php -> php83) run php inside these.
 # ---------------------------------------------------------------------------
 x-php: &php
   restart: unless-stopped
@@ -12,11 +15,28 @@ x-php: &php
     - ${WEBDEV:?set WEBDEV in .env}:${WEBDEV}
     # MariaDB's socket, so "localhost" DB connections work as they do natively.
     - /run/mysqld:/run/mysqld
+    # Shared PHP settings for every version. Edit the file, then:
+    #   docker compose restart php83 php84 php85
+    # (:ro = the container can read it but never change it)
+    - ./conf/php/zz-custom.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
+    # Keep composer's cache and auth across rebuilds, shared by every version.
+    - ${HOME}/.cache/composer:/tmp/composer-cache
+    - ${HOME}/.config/composer:/tmp/composer-home
+  environment:
+    COMPOSER_CACHE_DIR: /tmp/composer-cache
+    COMPOSER_HOME: /tmp/composer-home
   extra_hosts:
     # Lets the container reach the host (for Xdebug and TCP DB connections).
     - "host.docker.internal:host-gateway"
 
 services:
+  php83:
+    <<: *php
+    build: { context: ., args: { PHP_VERSION: "8.3" } }
+    image: local/php83-fpm
+    # 127.0.0.1 only: FPM is never reachable from the network.
+    ports: ["127.0.0.1:9083:9000"]
+
   php84:
     <<: *php
     build: { context: ., args: { PHP_VERSION: "8.4" } }
@@ -29,3 +49,33 @@ services:
     build: { context: ., args: { PHP_VERSION: "8.5" } }
     image: local/php85-fpm
     ports: ["127.0.0.1:9085:9000"]
+
+  php86:
+    <<: *php
+    build:
+      context: .
+      args:
+        PHP_VERSION: "8.6"
+        # Extensions from PHP's own source only: no pecl in the 8.6 image yet.
+        # Add apcu/imagick/xdebug back once they build on 8.6.
+        PHP_EXTENSIONS: "@composer bcmath bz2 gd intl mysqli pdo_mysql soap zip"
+    image: local/php86-fpm
+    # 127.0.0.1 only: FPM is never reachable from the network.
+    ports: ["127.0.0.1:9086:9000"]
+    profiles: ["next"]
+
+  php56:
+    <<: *php
+    build:
+      context: .
+      args:
+        PHP_VERSION: "5.6"
+        # Composer 2.2 is the last LTS line that still runs on PHP 5.3+.
+        # "mysql" = the old mysql_* functions, gone since PHP 7.
+        PHP_EXTENSIONS: "@composer-2.2 gd mysql mysqli pdo_mysql mbstring zip"
+    image: local/php56-fpm
+    # 127.0.0.1 only. This PHP hasn't had a security fix since January 2019,
+    # so it must never be reachable from anything but this machine.
+    ports: ["127.0.0.1:9056:9000"]
+    # Only runs when asked for: docker compose --profile retro up -d php56
+    profiles: ["retro"]
