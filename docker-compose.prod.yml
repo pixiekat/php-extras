@@ -1,0 +1,10 @@
+# docker-compose.prod.yml - production differences only.
+# Use: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  php83:
+    build:
+      args:
+        PHP_VERSION: "8.3"
+        # No xdebug in production
+        PHP_EXTENSIONS: "apcu bcmath bz2 gd imagick intl mysqli opcache pdo_mysql soap zip"
+        PHP_INI_TEMPLATE: production
