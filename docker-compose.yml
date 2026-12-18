@@ -19,6 +19,8 @@ x-php: &php
     #   docker compose restart php83 php84 php85
     # (:ro = the container can read it but never change it)
     - ./conf/php/zz-custom.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
+    # In the x-php anchor, next to the zz-custom.ini mount:
+    - ./conf/php-fpm/zz-user.conf:/usr/local/etc/php-fpm.d/zz-user.conf:ro
     # Keep composer's cache and auth across rebuilds, shared by every version.
     - ${HOME}/.cache/composer:/tmp/composer-cache
     - ${HOME}/.config/composer:/tmp/composer-home
