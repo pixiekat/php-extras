@@ -81,9 +81,9 @@ services:
       context: .
       args:
         PHP_VERSION: "5.6"
-        # Composer 2.2 is the last LTS line that still runs on PHP 5.3+.
-        # "mysql" = the old mysql_* functions, gone since PHP 7.
-        PHP_EXTENSIONS: "@composer-2.2 gd mysql mysqli pdo_mysql mbstring zip"
+        # No @composer: 5.6-era apps predate Composer, and the installer
+        # wants an exact version for the 2.2 LTS line anyway.
+        PHP_EXTENSIONS: "gd mysql mysqli pdo_mysql mbstring zip"
     image: local/php56-fpm
     # 127.0.0.1 only. This PHP hasn't had a security fix since January 2019,
     # so it must never be reachable from anything but this machine.
