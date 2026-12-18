@@ -29,6 +29,8 @@ x-php: &php
     # Keep composer's cache and auth across rebuilds, shared by every version.
     - ${HOME}/.cache/composer:/tmp/composer-cache
     - ${HOME}/.config/composer:/tmp/composer-home
+    # SSH keys + known_hosts for private git repos (Codeberg/GitHub). Read-only.
+    - ${HOME}/.ssh:/home/dev/.ssh:ro
   environment:
     COMPOSER_CACHE_DIR: /tmp/composer-cache
     COMPOSER_HOME: /tmp/composer-home
