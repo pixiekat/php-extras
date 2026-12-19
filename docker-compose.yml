@@ -34,7 +34,7 @@ x-php: &php
     - ${HOME}/.ssh/id_ed25519:/home/dev/.ssh/id_ed25519:ro
     - ${HOME}/.ssh/known_hosts:/home/dev/.ssh/known_hosts:ro
     - ${HOME}/.ssh/id_acquia_november_2026.pub:/home/dev/.ssh/id_acquia_november_2026.pub:ro
-    - ${SSH_AUTH_SOCK}:/ssh-agent
+    #- ${SSH_AUTH_SOCK}:/ssh-agent
   environment:
     COMPOSER_CACHE_DIR: /tmp/composer-cache
     COMPOSER_HOME: /tmp/composer-home
@@ -42,7 +42,7 @@ x-php: &php
     # Defaults to 1000 if .env doesn't set them.
     HOST_UID: ${HOST_UID:-1000}
     HOST_GID: ${HOST_GID:-1000}
-    SSH_AUTH_SOCK: /ssh-agent
+    #SSH_AUTH_SOCK: /ssh-agent
   extra_hosts:
     # Lets the container reach the host (for Xdebug and TCP DB connections).
     - "host.docker.internal:host-gateway"
